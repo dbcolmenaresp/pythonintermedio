@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Intermedio · Ruta Interactiva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a0e; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.08);
+  --stroke:rgba(255,255,255,.10); --txt:#e8f0f2; --muted:#8ca0a8;
+  --em:#34d399; --am:#fbbf24; --ro:#fb7185; --vi:#a78bfa;
+  --r:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth; scroll-padding-top:80px}
+body{
+  background:var(--bg); color:var(--txt); line-height:1.65;
+  font-family:'Outfit',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  overflow-x:hidden; -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:''; position:fixed; inset:0; z-index:-2;
+  background:
+    radial-gradient(900px 600px at 12% -10%, rgba(52,211,153,.20), transparent 60%),
+    radial-gradient(800px 700px at 95% 8%, rgba(251,191,36,.15), transparent 60%),
+    radial-gradient(900px 700px at 50% 115%, rgba(167,139,250,.14), transparent 60%),
+    var(--bg);
+}
+body::after{
+  content:''; position:fixed; inset:0; z-index:-1; opacity:.45; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 25%, transparent 72%);
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 25%, transparent 72%);
+}
+code,pre,.mono{font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+h1,h2,h3{font-weight:800; letter-spacing:-.02em; line-height:1.15}
+
+/* Topbar */
+.topbar{
+  position:fixed; top:0; left:0; right:0; height:58px; z-index:100;
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  padding:0 18px; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  background:rgba(6,10,14,.72); border-bottom:1px solid var(--stroke);
+}
+.brand{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:-.01em}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--em),var(--am));box-shadow:0 0 14px var(--em)}
+.brand small{font-weight:400;color:var(--muted);font-size:12px}
+.xpwrap{display:flex; align-items:center; gap:10px; font-size:13px}
+.xp-ring{
+  display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
+  background:linear-gradient(135deg,rgba(52,211,153,.16),rgba(251,191,36,.16));
+  border:1px solid var(--stroke); font-weight:600;
+}
+.xp-ring b{color:var(--em); font-weight:800}
+.xp-bar{width:90px;height:5px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.xp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--em),var(--am));transition:width .5s cubic-bezier(.2,.7,.2,1);border-radius:99px}
+.progress-line{position:absolute;bottom:-1px;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--em),var(--am),var(--vi));box-shadow:0 0 14px rgba(52,211,153,.7);transition:width .12s linear}
+
+/* Rail */
+.rail{position:fixed; right:16px; top:50%; transform:translateY(-50%); z-index:90; display:flex; flex-direction:column; gap:12px}
+.rail a{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.16);transition:.3s;position:relative}
+.rail a:hover{background:var(--em);transform:scale(1.35)}
+.rail a.active{background:linear-gradient(135deg,var(--em),var(--am));box-shadow:0 0 12px var(--em);transform:scale(1.25)}
+.rail a::after{
+  content:attr(data-label); position:absolute; right:22px; top:50%; transform:translateY(-50%);
+  white-space:nowrap; font-size:11.5px; padding:4px 10px; border-radius:8px;
+  background:rgba(10,14,26,.95); border:1px solid var(--stroke); color:var(--muted);
+  opacity:0; pointer-events:none; transition:.25s;
+}
+.rail a:hover::after{opacity:1}
+@media(max-width:960px){.rail{display:none}}
+
+main{max-width:1120px; margin:0 auto; padding:0 20px 120px}
+.module{padding:72px 0 8px}
+.mod-head{display:flex; gap:18px; align-items:flex-start; margin-bottom:26px}
+.mod-num{
+  flex:0 0 auto; width:54px; height:54px; border-radius:17px; display:grid; place-items:center;
+  font-weight:800; font-size:19px; color:#0b1216;
+  background:linear-gradient(135deg,var(--em),var(--am));
+  box-shadow:0 12px 30px -14px rgba(52,211,153,.9);
+}
+.mod-head h2{font-size:clamp(22px,3.2vw,32px)}
+.mod-sub{color:var(--muted); font-size:15px; margin-top:2px}
+
+.card{
+  background:var(--panel); border:1px solid var(--stroke); border-radius:var(--r);
+  padding:24px; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  transition:transform .35s cubic-bezier(.2,.7,.2,1), border-color .35s, background .35s;
+}
+.card:hover{border-color:rgba(255,255,255,.2); background:rgba(255,255,255,.06)}
+.card h3{font-size:17px; margin-bottom:12px; display:flex; align-items:center; gap:8px}
+.grid-2{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+.grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+@media(max-width:820px){.grid-2,.grid-3{grid-template-columns:1fr}}
+.lead{font-size:15.5px; margin-bottom:14px}
+.muted{color:var(--muted); font-size:14px}
+b{color:#fff}
+
+pre.code{
+  background:#070b16; border:1px solid var(--stroke); border-radius:16px;
+  padding:16px 18px; overflow-x:auto; font-size:13.5px; line-height:1.75;
+  color:#d6e0f5; margin:12px 0;
+}
+pre.code::-webkit-scrollbar{height:6px}
+pre.code::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:99px}
+.c-kw{color:var(--vi)} .c-str{color:#b6f24a} .c-num{color:var(--am)}
+.c-com{color:#556388; font-style:italic} .c-fn{color:var(--em)}
+p code, li code, td code, .inline-code{
+  background:rgba(255,255,255,.07); padding:2px 7px; border-radius:7px;
+  font-size:13px; color:var(--em); border:1px solid rgba(255,255,255,.06);
+}
+
+.btn{
+  display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:14px;
+  font-family:inherit; font-size:15px; font-weight:600; cursor:pointer; border:1px solid var(--stroke);
+  background:var(--panel2); color:var(--txt); transition:.25s; text-decoration:none;
+}
+.btn:hover{transform:translateY(-2px); background:rgba(255,255,255,.14)}
+.btn-primary{
+  background:linear-gradient(135deg,var(--em),var(--am)); border:none; color:#0b1216;
+  box-shadow:0 14px 34px -14px rgba(52,211,153,.95);
+}
+.btn-primary:hover{box-shadow:0 18px 42px -12px rgba(52,211,153,1)}
+.btn-mini{
+  padding:6px 13px; font-size:12.5px; border-radius:9px; background:rgba(255,255,255,.07);
+  border:1px solid var(--stroke); color:var(--muted); cursor:pointer; font-family:inherit;
+  transition:.2s;
+}
+.btn-mini:hover{color:#fff; background:rgba(255,255,255,.14)}
+.btn-mini.on{color:#0b1216; background:linear-gradient(135deg,var(--em),var(--am)); border-color:transparent}
+
+/* Hero */
+.hero{padding:130px 0 40px; text-align:center; position:relative}
+.hero .badge{
+  display:inline-flex; align-items:center; gap:8px; padding:7px 16px; border-radius:99px;
+  background:rgba(52,211,153,.09); border:1px solid rgba(52,211,153,.3);
+  color:var(--em); font-size:12.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase;
+  margin-bottom:24px;
+}
+.hero .badge span.pulse{width:7px;height:7px;border-radius:50%;background:var(--em);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(52,211,153,.6)}50%{opacity:.6;box-shadow:0 0 0 7px rgba(52,211,153,0)}}
+.hero h1{
+  font-size:clamp(38px,7vw,74px); line-height:1.02; margin-bottom:20px;
+  background:linear-gradient(120deg,#fff 15%,var(--em) 45%,var(--am) 75%,#fff 100%);
+  background-size:220% auto; -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; animation:shine 9s linear infinite;
+}
+@keyframes shine{to{background-position:220% center}}
+.hero p.sub{max-width:620px; margin:0 auto 30px; color:var(--muted); font-size:17px}
+.hero-actions{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom:52px}
+.stats{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:46px}
+.stat{padding:12px 22px; border-radius:14px; background:var(--panel); border:1px solid var(--stroke); font-size:13px; color:var(--muted)}
+.stat b{display:block; font-size:20px; color:#fff; font-weight:800}
+
+/* Terminal */
+.terminal{
+  max-width:620px; margin:0 auto; border-radius:18px; overflow:hidden;
+  border:1px solid var(--stroke); background:#070b16;
+  box-shadow:0 40px 90px -40px rgba(0,0,0,.9), 0 0 60px -20px rgba(52,211,153,.35);
+  text-align:left;
+}
+.term-bar{display:flex; align-items:center; gap:7px; padding:11px 15px; background:rgba(255,255,255,.04); border-bottom:1px solid var(--stroke)}
+.term-bar i{width:11px;height:11px;border-radius:50%;display:block}
+.term-bar i:nth-child(1){background:#ff5f57}.term-bar i:nth-child(2){background:#febc2e}.term-bar i:nth-child(3){background:#28c840}
+.term-bar span{margin-left:8px; font-size:11.5px; color:var(--muted); font-family:'JetBrains Mono',monospace}
+.term-body{padding:20px 20px 24px; font-family:'JetBrains Mono',monospace; font-size:13.5px; min-height:180px; line-height:1.9}
+.term-body .pr{color:var(--em)} .term-body .out{color:var(--am)}
+.cursor{display:inline-block; width:9px; height:17px; background:var(--em); vertical-align:-3px; animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* Quiz */
+.quiz{margin-top:6px}
+.quiz .q{font-size:15.5px; margin-bottom:14px; font-weight:600}
+.opt{
+  display:block; width:100%; text-align:left; padding:13px 16px; border-radius:13px;
+  background:var(--panel); border:1px solid var(--stroke); color:var(--txt);
+  cursor:pointer; font-family:inherit; font-size:14.5px; margin-bottom:9px;
+  transition:.22s cubic-bezier(.2,.7,.2,1);
+}
+.opt:hover{background:var(--panel2); transform:translateX(5px); border-color:rgba(255,255,255,.22)}
+.opt.ok{border-color:var(--em); background:rgba(52,211,153,.13); box-shadow:0 0 0 1px rgba(52,211,153,.45)}
+.opt.no{border-color:var(--ro); background:rgba(251,113,133,.1); opacity:.85}
+.opt:disabled{cursor:default; transform:none}
+.fb{
+  margin-top:12px; padding:0 16px; border-radius:13px; font-size:14px;
+  max-height:0; overflow:hidden; opacity:0; transition:.4s cubic-bezier(.2,.7,.2,1);
+  border:1px solid transparent;
+}
+.fb.show{max-height:400px; opacity:1; padding:13px 16px}
+.fb.good{background:rgba(52,211,153,.1); border-color:rgba(52,211,153,.32); color:#baf5dd}
+.fb.bad{background:rgba(251,191,36,.09); border-color:rgba(251,191,36,.32); color:#ffe1a3}
+.retry{margin-top:9px; background:none; border:none; color:var(--muted); font-size:12.5px; cursor:pointer; text-decoration:underline; font-family:inherit; padding:0}
+.retry:hover{color:var(--em)}
+
+/* Flip */
+.flip{perspective:1100px; height:180px; cursor:pointer}
+.flip-inner{position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .75s cubic-bezier(.2,.7,.2,1)}
+.flip.on .flip-inner{transform:rotateY(180deg)}
+.flip-face{
+  position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  border-radius:17px; padding:18px; border:1px solid var(--stroke); background:var(--panel);
+  display:flex; flex-direction:column; justify-content:center; gap:5px;
+}
+.flip-face .tipo{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:17px}
+.flip-face .hint{font-size:11.5px; color:var(--muted); margin-top:6px; letter-spacing:.05em; text-transform:uppercase}
+.flip-back{transform:rotateY(180deg); font-size:13px; color:#cfd9ee; background:linear-gradient(135deg,rgba(52,211,153,.16),rgba(251,191,36,.16))}
+.flip-back code{font-size:12px}
+
+/* Demo */
+.demo{background:rgba(0,0,0,.24); border:1px solid var(--stroke); border-radius:16px; padding:18px; margin-top:14px}
+.demo label{font-size:13.5px; color:var(--muted); display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+input[type=range]{
+  -webkit-appearance:none; appearance:none; flex:1; min-width:140px; height:5px; border-radius:99px;
+  background:linear-gradient(90deg,var(--em),var(--am)); outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; width:19px; height:19px; border-radius:50%; background:#fff;
+  box-shadow:0 0 14px rgba(52,211,153,.9); cursor:pointer;
+}
+input[type=range]::-moz-range-thumb{width:19px;height:19px;border:none;border-radius:50%;background:#fff;cursor:pointer}
+.demo-out{
+  margin-top:14px; padding:12px 16px; border-radius:12px; font-family:'JetBrains Mono',monospace;
+  font-size:14px; background:rgba(52,211,153,.08); border:1px solid rgba(52,211,153,.28); color:#a8fff5;
+  white-space:pre-wrap; word-break:break-word;
+}
+.demo-out.frio{background:rgba(167,139,250,.1); border-color:rgba(167,139,250,.32); color:#c9bdff}
+.demo-out.calor{background:rgba(251,113,133,.1); border-color:rgba(251,113,133,.32); color:#ffc2cb}
+
+/* Chips & pills */
+.chip{
+  display:inline-flex; align-items:center; padding:6px 12px; border-radius:10px; font-family:'JetBrains Mono',monospace; font-size:12.5px;
+  background:rgba(255,255,255,.07); border:1px solid var(--stroke); transition:.3s; margin:3px;
+}
+.chip.act{background:linear-gradient(135deg,var(--em),var(--am)); color:#0b1216; border-color:transparent; box-shadow:0 0 18px rgba(52,211,153,.6); font-weight:700}
+.chip.done{opacity:.55; text-decoration:line-through}
+.chip.hl{background:rgba(251,191,36,.18); border-color:rgba(251,191,36,.5); color:#ffe1a3}
+
+/* Comprehension builder */
+.filters{display:flex; gap:10px; flex-wrap:wrap; margin:12px 0}
+.filters label{display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:10px; background:rgba(255,255,255,.05); border:1px solid var(--stroke); cursor:pointer; font-size:13px; color:var(--txt)}
+.filters input{accent-color:var(--em)}
+select{
+  padding:8px 14px; border-radius:10px; background:rgba(0,0,0,.35); color:var(--txt);
+  border:1px solid var(--stroke); font-family:'JetBrains Mono',monospace; font-size:13px; outline:none; cursor:pointer;
+}
+select:focus{border-color:var(--em)}
+
+/* kw inputs */
+.ak-inputs{display:flex; flex-direction:column; gap:10px; margin-bottom:12px}
+.ak-inputs input{
+  padding:10px 14px; border-radius:11px; background:rgba(0,0,0,.35);
+  border:1px solid var(--stroke); color:var(--txt); font-family:'JetBrains Mono',monospace; font-size:13px; outline:none;
+  transition:.25s;
+}
+.ak-inputs input:focus{border-color:var(--em); box-shadow:0 0 0 3px rgba(52,211,153,.14)}
+
+/* Decorator timeline */
+.timeline{display:flex; flex-direction:column; gap:10px; margin-top:16px}
+.tl-step{
+  display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:12px;
+  background:rgba(255,255,255,.04); border:1px solid var(--stroke);
+  font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--muted);
+  opacity:.45; transition:.5s cubic-bezier(.2,.7,.2,1); transform:translateX(-8px);
+}
+.tl-step.act{opacity:1; transform:none; border-color:rgba(52,211,153,.5); background:rgba(52,211,153,.08); color:var(--txt); box-shadow:0 0 24px -10px rgba(52,211,153,.6)}
+.tl-step .n{width:26px; height:26px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.08); font-size:11px; font-weight:700; color:var(--em); flex:0 0 auto}
+.tl-step.act .n{background:linear-gradient(135deg,var(--em),var(--am)); color:#0b1216}
+
+/* Generator bars */
+.gbar{display:flex; align-items:center; gap:12px; margin:8px 0; font-size:13px}
+.gbar .lbl{width:110px; color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:12px}
+.gbar .track{flex:1; height:12px; border-radius:99px; background:rgba(255,255,255,.06); overflow:hidden; position:relative}
+.gbar .fill{height:100%; border-radius:99px; transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.gbar .fill.gen{background:linear-gradient(90deg,var(--em),var(--am))}
+.gbar .fill.list{background:linear-gradient(90deg,var(--ro),var(--vi))}
+.gbar .val{width:44px; text-align:right; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted)}
+
+/* Try/except demo */
+.te-row{display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:wrap}
+.te-row input{
+  flex:1; min-width:150px; padding:11px 15px; border-radius:12px; background:rgba(0,0,0,.35);
+  border:1px solid var(--stroke); color:var(--txt); font-family:'JetBrains Mono',monospace; font-size:13.5px; outline:none;
+}
+.te-row input:focus{border-color:var(--am); box-shadow:0 0 0 3px rgba(251,191,36,.14)}
+.branch{padding:10px 14px; border-radius:11px; background:rgba(255,255,255,.03); border:1px solid var(--stroke); margin-bottom:6px; font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--muted); transition:.4s; opacity:.55}
+.branch.on{opacity:1; color:var(--txt); border-color:rgba(52,211,153,.5); background:rgba(52,211,153,.08)}
+.branch.err{opacity:1; color:var(--txt); border-color:rgba(251,191,36,.55); background:rgba(251,191,36,.08)}
+.branch.bad{opacity:1; color:var(--txt); border-color:rgba(251,113,133,.55); background:rgba(251,113,133,.08)}
+
+/* OOP */
+.oop-form{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px}
+@media(max-width:600px){.oop-form{grid-template-columns:1fr}}
+.oop-form input{
+  padding:10px 14px; border-radius:11px; background:rgba(0,0,0,.35);
+  border:1px solid var(--stroke); color:var(--txt); font-family:'JetBrains Mono',monospace; font-size:13px; outline:none;
+}
+.oop-form input:focus{border-color:var(--vi); box-shadow:0 0 0 3px rgba(167,139,250,.14)}
+.instance{
+  background:rgba(167,139,250,.06); border:1px solid rgba(167,139,250,.3); border-radius:14px;
+  padding:14px 18px; font-family:'JetBrains Mono',monospace; font-size:13px; margin-bottom:12px;
+  color:#dcd2ff; min-height:70px;
+}
+.instance .k{color:var(--muted)}
+.oop-actions{display:flex; gap:8px; flex-wrap:wrap}
+.oop-log{margin-top:12px; font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--em); min-height:20px}
+
+/* Playground */
+.pg{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px}
+@media(max-width:860px){.pg{grid-template-columns:1fr}}
+.pg-panel{border:1px solid var(--stroke); border-radius:16px; overflow:hidden; background:#070b16}
+.pg-bar{display:flex; align-items:center; justify-content:space-between; padding:8px 12px; background:rgba(255,255,255,.04); border-bottom:1px solid var(--stroke); font-size:12px; color:var(--muted); font-family:'JetBrains Mono',monospace}
+.pg textarea{
+  width:100%; min-height:240px; padding:16px; background:transparent; border:none; outline:none;
+  color:#d6e0f5; font-family:'JetBrains Mono',monospace; font-size:13.5px; line-height:1.75; resize:vertical;
+}
+.pg-out{
+  min-height:240px; padding:16px; font-family:'JetBrains Mono',monospace; font-size:13.5px;
+  line-height:1.75; color:var(--am); white-space:pre-wrap; word-break:break-word;
+}
+.pg-out .err{color:var(--ro)}
+.pg-actions{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap}
+.pg-actions input{
+  flex:1; min-width:170px; padding:11px 15px; border-radius:12px; background:rgba(0,0,0,.35);
+  border:1px solid var(--stroke); color:var(--txt); font-family:'JetBrains Mono',monospace; font-size:13px; outline:none;
+}
+.pg-actions input:focus{border-color:var(--vi); box-shadow:0 0 0 3px rgba(167,139,250,.14)}
+.presets{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+
+/* Reto */
+.reto-top{display:flex; align-items:center; gap:14px; margin-bottom:20px; font-size:12.5px; color:var(--muted)}
+.reto-bar{flex:1; height:5px; border-radius:99px; background:rgba(255,255,255,.1); overflow:hidden}
+.reto-bar i{display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--em),var(--am)); transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.conf{display:flex; gap:9px; flex-wrap:wrap; margin:4px 0 16px}
+.conf button{
+  padding:9px 16px; border-radius:11px; border:1px solid var(--stroke); background:var(--panel);
+  color:var(--muted); font-family:inherit; font-size:13.5px; cursor:pointer; transition:.2s;
+}
+.conf button:hover{background:var(--panel2); color:#fff}
+.conf button.sel{background:linear-gradient(135deg,var(--em),var(--am)); color:#0b1216; border-color:transparent; font-weight:700}
+.reto-q{font-size:16px; font-weight:600; margin-bottom:16px; line-height:1.65}
+.reto-q code{font-size:13px; display:inline-block; margin:2px 0}
+.resultado{text-align:center; padding:20px 0}
+.resultado .big{font-size:56px; font-weight:800; background:linear-gradient(135deg,var(--em),var(--am)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; line-height:1.1}
+
+/* Notas */
+.note-wrap{margin-top:14px}
+.note-wrap textarea{
+  width:100%; min-height:88px; padding:14px; border-radius:13px; resize:vertical;
+  background:rgba(0,0,0,.32); border:1px solid var(--stroke); color:var(--txt);
+  font-family:inherit; font-size:14px; line-height:1.6; outline:none; transition:.25s;
+}
+.note-wrap textarea:focus{border-color:var(--em); box-shadow:0 0 0 3px rgba(52,211,153,.12)}
+.saved{font-size:11.5px; color:var(--em); margin-left:8px; letter-spacing:.04em}
+
+/* Toast */
+#toast{
+  position:fixed; bottom:26px; left:50%; transform:translate(-50%,90px); z-index:200;
+  padding:13px 24px; border-radius:14px; font-weight:600; font-size:14px;
+  background:linear-gradient(135deg,var(--em),var(--am)); color:#0b1216;
+  box-shadow:0 20px 50px -18px rgba(52,211,153,1); opacity:0;
+  transition:.45s cubic-bezier(.2,.9,.3,1.2); pointer-events:none; white-space:nowrap;
+}
+#toast.show{transform:translate(-50%,0); opacity:1}
+
+/* Reveal */
+.reveal{opacity:0; transform:translateY(26px); transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1; transform:none}
+
+footer{text-align:center; padding:70px 20px 40px; color:var(--muted); font-size:13.5px; border-top:1px solid var(--stroke); margin-top:60px}
+footer b{color:var(--em)}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important; transition:none!important}
+  .reveal{opacity:1; transform:none}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="dot"></span> Python <small>· nivel intermedio</small>
+  </div>
+  <div class="xpwrap">
+    <div class="xp-bar"><i id="xp-fill"></i></div>
+    <div class="xp-ring">Nv. <b id="lvl-val">1</b> · <b id="xp-val">0</b> XP</div>
+  </div>
+  <div class="progress-line" id="progress-line"></div>
+</div>
+
+<nav class="rail" id="rail">
+  <a href="#inicio" data-label="Inicio"></a>
+  <a href="#m1" data-label="Comprehensions"></a>
+  <a href="#m2" data-label="Lambda & funcionales"></a>
+  <a href="#m3" data-label="*args / **kwargs"></a>
+  <a href="#m4" data-label="Decoradores"></a>
+  <a href="#m5" data-label="Generadores"></a>
+  <a href="#m6" data-label="Context & errores"></a>
+  <a href="#m7" data-label="POO"></a>
+  <a href="#m8" data-label="Laboratorio"></a>
+  <a href="#m9" data-label="Reto final"></a>
+</nav>
+
+<main>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="badge"><span class="pulse"></span> Nivel intermedio · del código que funciona al código que se lee</div>
+  <h1>Deja de escribir<br>código largo</h1>
+  <p class="sub">Comprehensions, lambdas, decoradores, generadores y POO. Vas a <b>ver</b> cada patrón ejecutarse y a <b>predecir</b> su resultado antes de pulsar Enter.</p>
+  <div class="hero-actions">
+    <a href="#m1" class="btn btn-primary">Empezar la ruta →</a>
+    <a href="#m8" class="btn">Ir al laboratorio</a>
+  </div>
+  <div class="terminal">
+    <div class="term-bar"><i></i><i></i><i></i><span>~/python — REPL</span></div>
+    <div class="term-body" id="term"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>9</b>módulos</div>
+    <div class="stat"><b>7</b>demos</div>
+    <div class="stat"><b>1</b>simulador</div>
+    <div class="stat"><b>Nivel</b>intermedio</div>
+  </div>
+</section>
+
+<!-- M1 · COMPREHENSIONS -->
+<section class="module" id="m1">
+  <div class="mod-head reveal">
+    <div class="mod-num">01</div>
+    <div>
+      <h2>Comprehensions</h2>
+      <p class="mod-sub">Una línea que reemplaza cinco. La firma del Python idiomático.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <p class="lead">Un bucle que llena una lista se puede condensar en una <b>comprensión</b>. Estructura: <code>[expresión for variable in iterable if condición]</code>. La condición es opcional.</p>
+      <pre class="code"># versión clásica
+squares = []
+for x in range(6):
+    squares.append(x ** 2)
+
+# versión comprehension
+squares = [x ** 2 for x in range(6)]
+# → [0, 1, 4, 9, 16, 25]</pre>
+      <p class="muted">También existen versiones para diccionarios y conjuntos: <code>{k: v for ...}</code> y <code>{x for ...}</code>.</p>
+    </div>
+    <div class="card reveal">
+      <h3>🧪 Constructor de comprehensions</h3>
+      <div class="demo">
+        <label>range(1, n+1) con n = <b id="cb-n" style="color:var(--em);font-size:16px">10</b>
+          <input type="range" id="cb-range" min="3" max="20" value="10">
+        </label>
+        <div class="filters">
+          <label><input type="checkbox" id="cb-even"> solo pares</label>
+          <label><input type="checkbox" id="cb-odd"> solo impares</label>
+          <label><input type="checkbox" id="cb-gt5"> mayores que 5</label>
+        </div>
+        <label>transformar con
+          <select id="cb-trans">
+            <option value="x">x</option>
+            <option value="x ** 2">x ** 2</option>
+            <option value="x * 2">x * 2</option>
+            <option value="x + 100">x + 100</option>
+          </select>
+        </label>
+        <pre class="code" id="cb-code" style="margin-top:14px">[x for x in range(1, 11)]</pre>
+        <div class="demo-out" id="cb-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:18px">
+    <div class="card reveal">
+      <h3>🎯 Comprueba</h3>
+      <div class="quiz" data-answer="2" data-xp="15"
+           data-ok="Exacto. Los pares de 0 a 9 son 0, 2, 4, 6 y 8: cinco elementos."
+           data-no="range(10) genera 0..9. La condición x % 2 == 0 deja 0, 2, 4, 6, 8 — cinco números.">
+        <p class="q">¿Cuántos elementos tiene <code>[x for x in range(10) if x % 2 == 0]</code>?</p>
+        <button class="opt">4</button>
+        <button class="opt">5</button>
+        <button class="opt">10</button>
+        <button class="opt">6</button>
+        <div class="fb"></div>
+      </div>
+    </div>
+    <div class="card reveal">
+      <h3>✍️ Antes de ejecutar, predice</h3>
+      <p class="muted">¿Qué imprime esta línea? Escríbelo y explica por qué.</p>
+      <pre class="code">print([x * 2 for x in range(3)])</pre>
+      <div class="note-wrap">
+        <textarea data-save="m1" placeholder="Creo que imprime... porque..."></textarea>
+        <div class="muted" style="font-size:12px;margin-top:6px">Se guarda automáticamente.<span class="saved"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- M2 · LAMBDA & FUNCIONALES -->
+<section class="module" id="m2">
+  <div class="mod-head reveal">
+    <div class="mod-num">02</div>
+    <div>
+      <h2>Lambda y herramientas funcionales</h2>
+      <p class="mod-sub">Funciones sin nombre, aplicadas sobre colecciones.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <h3>λ Lambda</h3>
+      <p class="muted" style="margin-bottom:10px">Una <b>lambda</b> es una función anónima de una sola línea. Se usa donde la función es tan corta que nombrarla es ruido.</p>
+      <pre class="code">doble = lambda x: x * 2
+doble(7)     # → 14
+
+# equivale a:
+def doble(x):
+    return x * 2</pre>
+      <p class="muted" style="margin-top:10px">Convención: si la lógica no cabe en una expresión, <b>usa <code>def</code></b>. Las lambdas son para expresiones triviales.</p>
+    </div>
+    <div class="card reveal">
+      <h3>🔧 map / filter / sorted</h3>
+      <pre class="code">nums = [1, 2, 3, 4, 5, 6]
+
+list(map(lambda x: x * 2, nums))
+# → [2, 4, 6, 8, 10, 12]
+
+list(filter(lambda x: x % 2 == 0, nums))
+# → [2, 4, 6]
+
+sorted(nums, key=lambda x: -x)
+# → [6, 5, 4, 3, 2, 1]</pre>
+      <p class="muted" style="margin-top:10px"><code>map</code> y <code>filter</code> devuelven iteradores: envuélvelos en <code>list()</code> para verlos.</p>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🔬 Aplica y observa</h3>
+    <div class="demo">
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px">
+        <span style="font-size:13px; color:var(--muted)">nums =</span>
+        <input id="f-nums" value="1, 2, 3, 4, 5, 6" style="flex:1; min-width:150px; padding:10px 14px; border-radius:11px; background:rgba(0,0,0,.35); border:1px solid var(--stroke); color:var(--txt); font-family:'JetBrains Mono',monospace; font-size:13px; outline:none">
+        <select id="f-op">
+          <option value="map-double">map(lambda x: x * 2)</option>
+          <option value="map-square">map(lambda x: x ** 2)</option>
+          <option value="filter-even">filter(lambda x: x % 2 == 0)</option>
+          <option value="filter-positive">filter(lambda x: x > 0)</option>
+          <option value="sort-desc">sorted(key=lambda x: -x)</option>
+        </select>
+      </div>
+      <pre class="code" id="f-code">list(map(lambda x: x * 2, [1, 2, 3, 4, 5, 6]))</pre>
+      <div class="demo-out" id="f-result"></div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:18px">
+    <div class="card reveal">
+      <h3>🎯 Comprueba</h3>
+      <div class="quiz" data-answer="1" data-xp="15"
+           data-ok="Correcto. map aplica x * 2 a cada elemento: 1→2, 2→4, 3→6."
+           data-no="map no filtra: transforma cada elemento. filter es quien deja pasar solo algunos.">
+        <p class="q">¿Qué devuelve <code>list(map(lambda x: x * 2, [1, 2, 3]))</code>?</p>
+        <button class="opt">[1, 2, 3]</button>
+        <button class="opt">[2, 4, 6]</button>
+        <button class="opt">[1, 4, 9]</button>
+        <button class="opt">[2, 3]</button>
+        <div class="fb"></div>
+      </div>
+    </div>
+    <div class="card reveal">
+      <h3>💡 Comprehensions vs. map</h3>
+      <pre class="code"># ambas producen lo mismo
+[x * 2 for x in nums]
+list(map(lambda x: x * 2, nums))</pre>
+      <p class="muted" style="margin-top:10px">En Python moderno, la versión con comprehension suele leerse mejor. <code>map</code> brilla cuando ya tienes una función con nombre (<code>map(str.upper, palabras)</code>).</p>
+    </div>
+  </div>
+</section>
+
+<!-- M3 · ARGS / KWARGS -->
+<section class="module" id="m3">
+  <div class="mod-head reveal">
+    <div class="mod-num">03</div>
+    <div>
+      <h2>*args y **kwargs</h2>
+      <p class="mod-sub">Funciones que aceptan cualquier cantidad de argumentos.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <p class="lead">Un asterisco <b>empaqueta</b> los posicionales restantes en una tupla. Dos asteriscos <b>empaquetan</b> los nombrados en un diccionario.</p>
+      <pre class="code">def f(*args, **kwargs):
+    print(args)     # tupla
+    print(kwargs)   # diccionario
+
+f(1, 2, 3, nombre="Ana", edad=25)
+# → (1, 2, 3)
+# → {'nombre': 'Ana', 'edad': 25}</pre>
+      <p class="muted" style="margin-top:10px">El nombre <code>args</code> y <code>kwargs</code> es convención, no obligación. Lo que importa son los asteriscos.</p>
+    </div>
+    <div class="card reveal">
+      <h3>🧪 Escribe y observa</h3>
+      <div class="demo">
+        <div class="ak-inputs">
+          <input id="ak-pos" placeholder="posicionales, ej: 1 2 3" value="1 2 3">
+          <input id="ak-kw" placeholder="nombrados, ej: nombre=Ana edad=25" value="nombre=Ana edad=25">
+        </div>
+        <pre class="code" id="ak-code">def f(*args, **kwargs):
+    print(args)
+    print(kwargs)</pre>
+        <div class="demo-out" id="ak-result">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎯 Comprueba</h3>
+    <div class="quiz" data-answer="1" data-xp="15"
+         data-ok="¡Bien! args es una tupla con los valores posicionales en orden."
+         data-no="Los asteriscos no crean listas: *args crea una TUPLA (inmutable) con los posicionales.">
+      <p class="q">¿De qué tipo es <code>args</code> dentro de una función <code>def f(*args)</code>?</p>
+      <button class="opt">list</button>
+      <button class="opt">tuple</button>
+      <button class="opt">dict</button>
+      <button class="opt">set</button>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- M4 · DECORADORES -->
+<section class="module" id="m4">
+  <div class="mod-head reveal">
+    <div class="mod-num">04</div>
+    <div>
+      <h2>Decoradores</h2>
+      <p class="mod-sub">Envolver una función sin tocar su código. El patrón más elegante de Python.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <p class="lead">Un decorador es una función que <b>recibe una función y devuelve otra</b>. La sintaxis <code>@nombre</code> equivale a escribir <code>f = nombre(f)</code>.</p>
+      <pre class="code">def timer(func):
+    def wrapper(*args, **kwargs):
+        print("⏱ inicio")
+        r = func(*args, **kwargs)
+        print("⏱ fin")
+        return r
+    return wrapper
+
+@timer
+def greet(name):
+    print(f"Hola {name}")
+
+greet("Ana")
+# ⏱ inicio
+# Hola Ana
+# ⏱ fin</pre>
+    </div>
+    <div class="card reveal">
+      <h3>🎬 Ejecuta el decorador paso a paso</h3>
+      <div class="demo">
+        <pre class="code" style="margin:0">@timer
+def greet(name):
+    print(f"Hola {name}")</pre>
+        <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap">
+          <button class="btn-mini" id="dec-call">▶ Llamar greet("Ana")</button>
+          <button class="btn-mini" id="dec-reset">↺ Reiniciar</button>
+        </div>
+        <div class="timeline" id="dec-timeline">
+          <div class="tl-step" data-step="0"><span class="n">1</span>wrapper() arranca · <code>print("⏱ inicio")</code></div>
+          <div class="tl-step" data-step="1"><span class="n">2</span>se ejecuta greet("Ana") · <code>print("Hola Ana")</code></div>
+          <div class="tl-step" data-step="2"><span class="n">3</span>wrapper() termina · <code>print("⏱ fin")</code></div>
+        </div>
+        <div class="demo-out" id="dec-out" style="margin-top:14px">(sin ejecutar todavía)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎯 Comprueba</h3>
+    <div class="quiz" data-answer="2" data-xp="20"
+         data-ok="Exacto. El wrapper envuelve a la función original: primero corre el código del decorador, después la función, y luego el cierre."
+         data-no="Un decorador devuelve una función nueva (el wrapper). Ese wrapper es el que se ejecuta cuando llamas a greet().">
+      <p class="q">Cuando llamas a una función decorada, ¿qué se ejecuta realmente?</p>
+      <button class="opt">La función original, sin cambios</button>
+      <button class="opt">Solo el decorador</button>
+      <button class="opt">La función devuelta por el decorador (el wrapper)</button>
+      <button class="opt">Nada, se lanza un error</button>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- M5 · GENERADORES -->
+<section class="module" id="m5">
+  <div class="mod-head reveal">
+    <div class="mod-num">05</div>
+    <div>
+      <h2>Generadores</h2>
+      <p class="mod-sub">Producir valores uno a uno, sin cargar todo en memoria.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <p class="lead">Una función con <code>yield</code> devuelve un <b>generador</b>: no calcula todo de golpe, sino que entrega un valor cada vez que se le pide con <code>next()</code>.</p>
+      <pre class="code">def counter(n):
+    for i in range(n):
+        yield i
+
+g = counter(5)
+next(g)  # 0
+next(g)  # 1</pre>
+      <p class="muted" style="margin-top:10px">Enorme ventaja: puedes recorrer un millón de elementos usando <b>un solo</b> hueco de memoria.</p>
+    </div>
+    <div class="card reveal">
+      <h3>🔋 Consumo en vivo</h3>
+      <div class="demo">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px">
+          <button class="btn-mini" id="gen-next">▶ next(g)</button>
+          <button class="btn-mini" id="gen-reset">↺ Reiniciar</button>
+        </div>
+        <div class="gbar">
+          <span class="lbl">generador</span>
+          <div class="track"><div class="fill gen" id="gen-bar-gen" style="width:4%"></div></div>
+          <span class="val" id="gen-val-gen">1</span>
+        </div>
+        <div class="gbar">
+          <span class="lbl">lista</span>
+          <div class="track"><div class="fill list" id="gen-bar-list" style="width:0%"></div></div>
+          <span class="val" id="gen-val-list">0</span>
+        </div>
+        <div class="demo-out" id="gen-out" style="margin-top:14px">valores: []</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:18px">
+    <div class="card reveal">
+      <h3>🎯 Comprueba</h3>
+      <div class="quiz" data-answer="1" data-xp="15"
+           data-ok="¡Correcto! yield pausa la función y la deja suspendida hasta el próximo next()."
+           data-no="yield no es return: la función se pausa y puede reanudarse después, conservando su estado local.">
+        <p class="q">¿Qué hace <code>yield</code> dentro de una función?</p>
+        <button class="opt">Devuelve un valor y termina la función</button>
+        <button class="opt">Entrega un valor y pausa la función hasta el próximo next()</button>
+        <button class="opt">Imprime el valor en pantalla</button>
+        <button class="opt">Crea una lista con todos los valores</button>
+        <div class="fb"></div>
+      </div>
+    </div>
+    <div class="card reveal">
+      <h3>🧠 Cuándo usar generadores</h3>
+      <p class="muted">Usa generadores cuando:</p>
+      <ul class="muted" style="margin-left:20px; margin-top:8px; font-size:14px">
+        <li>Procesas un archivo línea a línea.</li>
+        <li>Lees una secuencia enorme que no cabe en memoria.</li>
+        <li>Quieres cortar el bucle antes de tiempo (con <code>break</code>).</li>
+        <li>Encadenas transformaciones: <code>sum(x*x for x in range(10**6))</code>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- M6 · CONTEXT & EXCEPCIONES -->
+<section class="module" id="m6">
+  <div class="mod-head reveal">
+    <div class="mod-num">06</div>
+    <div>
+      <h2>Context managers y excepciones</h2>
+      <p class="mod-sub">Cerrar bien lo que abres. Y anticipar lo que puede fallar.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <h3>📂 with</h3>
+      <p class="muted" style="margin-bottom:10px">Un <b>context manager</b> garantiza la limpieza incluso si algo falla dentro del bloque. El ejemplo clásico: abrir un archivo.</p>
+      <pre class="code">with open("datos.txt") as f:
+    contenido = f.read()
+# al salir del bloque, f se cierra
+# aunque f.read() hubiera lanzado un error</pre>
+      <p class="muted" style="margin-top:10px">Puedes crear los tuyos con una clase que implemente <code>__enter__</code> y <code>__exit__</code>, o con <code>@contextmanager</code>.</p>
+    </div>
+    <div class="card reveal">
+      <h3>🚨 try / except</h3>
+      <pre class="code">try:
+    x = int(entrada)
+    y = 10 / x
+except ValueError:
+    print("No es un número")
+except ZeroDivisionError:
+    print("No puedes dividir por 0")
+else:
+    print(f"Resultado: {y}")
+finally:
+    print("Siempre se ejecuta")</pre>
+      <p class="muted" style="margin-top:10px">Captura la excepción <b>más específica</b> que puedas. Un <code>except Exception</code> demasiado amplio esconde bugs.</p>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🧪 Provoca el error</h3>
+    <div class="demo">
+      <div class="te-row">
+        <input id="te-input" placeholder="Introduce un valor: 5, 0, abc o vacío" value="0">
+        <button class="btn-mini" id="te-run">▶ Ejecutar</button>
+      </div>
+      <div id="te-code">
+        <div class="branch" id="br-try">try: x = int(input); y = 10 / x</div>
+        <div class="branch" id="br-ve">except ValueError: "No es un número"</div>
+        <div class="branch" id="br-ze">except ZeroDivisionError: "No puedes dividir por 0"</div>
+        <div class="branch" id="br-else">else: "Resultado: {y}"</div>
+        <div class="branch" id="br-fin">finally: "Siempre se ejecuta"</div>
+      </div>
+      <div class="demo-out" id="te-out" style="margin-top:14px">—</div>
+    </div>
+  </div>
+</section>
+
+<!-- M7 · POO -->
+<section class="module" id="m7">
+  <div class="mod-head reveal">
+    <div class="mod-num">07</div>
+    <div>
+      <h2>POO y métodos especiales</h2>
+      <p class="mod-sub">Empaquetar datos y comportamiento en una sola unidad.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <h3>🐕 Una clase pequeña</h3>
+      <pre class="code">class Dog:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+    def bark(self):
+        return f"{self.name} dice ¡Guau!"
+
+    def birthday(self):
+        self.age += 1
+
+    def __repr__(self):
+        return f"Dog({self.name!r}, {self.age})"</pre>
+      <p class="muted" style="margin-top:10px"><code>__init__</code> construye la instancia. <code>__repr__</code> define cómo se ve cuando la imprimes. Los «dunder methods» son los que hacen que tus objetos se comporten como nativos.</p>
+    </div>
+    <div class="card reveal">
+      <h3>🏗️ Crea una instancia</h3>
+      <div class="demo">
+        <div class="oop-form">
+          <input id="dog-name" placeholder="nombre" value="Toby">
+          <input id="dog-age" placeholder="edad" value="3">
+        </div>
+        <button class="btn-mini" id="dog-create">Crear instancia</button>
+        <div class="instance" id="dog-inst" style="margin-top:12px">
+          <div><span class="k">dog</span> = (sin crear todavía)</div>
+        </div>
+        <div class="oop-actions">
+          <button class="btn-mini" id="dog-bark">dog.bark()</button>
+          <button class="btn-mini" id="dog-bday">dog.birthday()</button>
+          <button class="btn-mini" id="dog-repr">repr(dog)</button>
+        </div>
+        <div class="oop-log" id="dog-log"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎯 Comprueba</h3>
+    <div class="quiz" data-answer="2" data-xp="15"
+         data-ok="Correcto. __init__ se ejecuta automáticamente al crear la instancia; nunca lo llamas a mano."
+         data-no="__init__ no es un constructor explícito: Python lo invoca solo cuando haces Dog(...). Se encarga de inicializar la instancia.">
+      <p class="q">¿Quién llama a <code>__init__</code>?</p>
+      <button class="opt">Tú, escribiendo <code>dog.__init__(...)</code></button>
+      <button class="opt">Nadie, es solo convención</button>
+      <button class="opt">Python, automáticamente al crear la instancia</button>
+      <button class="opt">El módulo <code>os</code></button>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- M8 · LABORATORIO -->
+<section class="module" id="m8">
+  <div class="mod-head reveal">
+    <div class="mod-num">08</div>
+    <div>
+      <h2>Laboratorio</h2>
+      <p class="mod-sub">Escribe, predice, ejecuta. El error es la información más valiosa que vas a recibir hoy.</p>
+    </div>
+  </div>
+
+  <div class="card reveal">
+    <div class="presets">
+      <button class="btn-mini" data-preset='print([x**2 for x in range(6)])\nprint([x for x in range(10) if x % 2 == 0])'>Comprehensions</button>
+      <button class="btn-mini" data-preset='name = "Ana"\nedad = 25\nprint(f"{name} tiene {edad} años")\nprint(f"El año que viene: {edad + 1}")'>F-strings</button>
+      <button class="btn-mini" data-preset='nums = [1, 2, 3, 4, 5, 6, 7, 8]\nprint([x * 2 for x in nums if x > 4])'>Filtro + transformación</button>
+      <button class="btn-mini" data-preset='print([[x * y for y in range(3)] for x in range(3)])'>Comprehension anidada</button>
+      <button class="btn-mini" data-preset='palabras = ["python", "es", "genial"]\nprint([len(p) for p in palabras])\nprint(sum([len(p) for p in palabras]))'>longitudes</button>
+    </div>
+
+    <div class="pg">
+      <div class="pg-panel">
+        <div class="pg-bar"><span>main.py</span><span>simulador</span></div>
+        <textarea id="pg-code" spellcheck="false">print([x ** 2 for x in range(6)])
+name = "Ana"
+print(f"Hola, {name}!")</textarea>
+      </div>
+      <div class="pg-panel">
+        <div class="pg-bar"><span>Salida</span><span id="pg-status">listo</span></div>
+        <pre class="pg-out" id="pg-out">— Pulsa «Ejecutar» —</pre>
+      </div>
+    </div>
+
+    <div class="pg-actions">
+      <input id="pg-guess" placeholder="Antes de ejecutar: ¿qué crees que saldrá?">
+      <button class="btn btn-primary" id="pg-run">▶ Ejecutar</button>
+    </div>
+    <p class="muted" style="margin-top:12px;font-size:12.5px">
+      Admite: <code>print</code>, asignaciones, list comprehensions, f-strings, <code>range</code> con 1 o 2 argumentos y funciones integradas como <code>len</code>, <code>sum</code>, <code>max</code>, <code>min</code>, <code>sorted</code>, <code>abs</code>, <code>round</code>, <code>int</code>, <code>str</code>.
+    </p>
+  </div>
+</section>
+
+<!-- M9 · RETO FINAL -->
+<section class="module" id="m9">
+  <div class="mod-head reveal">
+    <div class="mod-num">09</div>
+    <div>
+      <h2>Reto final</h2>
+      <p class="mod-sub">Predice el resultado. Antes de responder, marca tu seguridad.</p>
+    </div>
+  </div>
+  <div class="card reveal" id="reto-card">
+    <div class="reto-top">
+      <span id="reto-count">Pregunta 1 de 6</span>
+      <div class="reto-bar"><i id="reto-fill"></i></div>
+    </div>
+    <div id="reto-body"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Aprender a programar es aprender a predecir el resultado · <b>Python Intermedio</b><br>
+  <span style="font-size:12.5px">Vuelve en 2 días y repite el reto. Espaciar la práctica consolida lo aprendido mucho más que estudiarlo todo de golpe.</span>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+   Utilidades base
+   ========================================================= */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('pyi_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('pyi_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+const state = { xp: store.get('xp', 0), done: store.get('done', {}) };
+const save = () => { store.set('xp', state.xp); store.set('done', state.done); };
+
+function renderXP() {
+  const lvl = Math.floor(state.xp / 100) + 1;
+  $('#xp-val').textContent = state.xp;
+  $('#lvl-val').textContent = lvl;
+  $('#xp-fill').style.width = (state.xp % 100) + '%';
+}
+renderXP();
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function addXP(n, reason) {
+  state.xp += n; save(); renderXP();
+  toast('+' + n + ' XP · ' + reason);
+}
+
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+/* =========================================================
+   Barra + rail + reveal
+   ========================================================= */
+const line = $('#progress-line');
+function onScroll() {
+  const h = document.documentElement;
+  const pct = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+  line.style.width = (pct * 100) + '%';
+  let best = null, bestDist = Infinity;
+  $$('#rail a').forEach(a => {
+    const el = document.querySelector(a.getAttribute('href'));
+    if (!el) return;
+    const d = Math.abs(el.getBoundingClientRect().top - 120);
+    if (d < bestDist) { bestDist = d; best = a; }
+  });
+  $$('#rail a').forEach(a => a.classList.toggle('active', a === best));
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+$$('.reveal').forEach(el => io.observe(el));
+
+/* =========================================================
+   Resaltado de sintaxis
+   ========================================================= */
+function highlight(src) {
+  const code = esc(src);
+  const re = /(#.*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|\b(def|return|if|elif|else|for|while|in|import|from|as|class|and|or|not|True|False|None|lambda|with|try|except|finally|yield|pass|break|continue|raise)\b|\b(print|len|range|int|str|float|list|dict|sum|max|min|abs|round|sorted|map|filter|type|next)\b|\b(\d+(?:\.\d+)?)\b/g;
+  return code.replace(re, (m, com, str, kw, fn, num) => {
+    if (com) return '<span class="c-com">' + com + '</span>';
+    if (str) return '<span class="c-str">' + str + '</span>';
+    if (kw)  return '<span class="c-kw">' + kw + '</span>';
+    if (fn)  return '<span class="c-fn">' + fn + '</span>';
+    if (num) return '<span class="c-num">' + num + '</span>';
+    return m;
+  });
+}
+$$('pre.code').forEach(el => { el.innerHTML = highlight(el.textContent); });
+
+/* =========================================================
+   Terminal del hero
+   ========================================================= */
+(function typewriter() {
+  const el = $('#term');
+  const steps = [
+    { t: '>>> [x**2 for x in range(5)]', cls: 'pr' },
+    { t: '[0, 1, 4, 9, 16]', cls: 'out' },
+    { t: '>>> list(filter(lambda x: x%2, range(8)))', cls: 'pr' },
+    { t: '[1, 3, 5, 7]', cls: 'out' },
+    { t: '>>> ', cls: 'pr' }
+  ];
+  let i = 0;
+  function next() {
+    if (i >= steps.length) { el.innerHTML += '<span class="cursor"></span>'; return; }
+    const step = steps[i++];
+    const div = document.createElement('div');
+    div.className = step.cls;
+    el.appendChild(div);
+    let j = 0;
+    const timer = setInterval(() => {
+      div.textContent = step.t.slice(0, ++j);
+      if (j >= step.t.length) { clearInterval(timer); setTimeout(next, 280); }
+    }, 26);
+  }
+  next();
+})();
+
+/* =========================================================
+   Quizzes
+   ========================================================= */
+$$('.quiz').forEach((quiz, qi) => {
+  const opts = $$('.opt', quiz);
+  const fb = $('.fb', quiz);
+  const ans = +quiz.dataset.answer;
+  const key = 'quiz-' + qi;
+  const xp = +(quiz.dataset.xp || 10);
+
+  opts.forEach((btn, i) => {
+    btn.addEventListener('click', () => {
+      if (quiz.dataset.locked === '1') return;
+      quiz.dataset.locked = '1';
+      const ok = i === ans;
+      opts.forEach((b, j) => {
+        b.disabled = true;
+        if (j === ans) b.classList.add('ok');
+        else if (j === i) b.classList.add('no');
+      });
+      fb.className = 'fb show ' + (ok ? 'good' : 'bad');
+      fb.innerHTML = (ok ? '✅ ' : '💡 ') + (ok ? quiz.dataset.ok : quiz.dataset.no);
+      if (ok && !state.done[key]) {
+        state.done[key] = 1; addXP(xp, 'acierto'); save();
+      }
+      const retry = document.createElement('button');
+      retry.className = 'retry';
+      retry.textContent = 'Intentar de nuevo';
+      retry.onclick = () => {
+        quiz.dataset.locked = '';
+        opts.forEach(b => { b.disabled = false; b.classList.remove('ok','no'); });
+        fb.className = 'fb'; fb.innerHTML = ''; retry.remove();
+      };
+      fb.appendChild(document.createElement('br'));
+      fb.appendChild(retry);
+    });
+  });
+});
+
+/* =========================================================
+   Flip cards
+   ========================================================= */
+$$('.flip').forEach(card => {
+  const toggle = () => card.classList.toggle('on');
+  card.addEventListener('click', toggle);
+  card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+});
+
+/* =========================================================
+   Comprehension builder
+   ========================================================= */
+(function comprehensionBuilder() {
+  const rangeEl = $('#cb-range');
+  const nEl = $('#cb-n');
+  const evenEl = $('#cb-even');
+  const oddEl = $('#cb-odd');
+  const gt5El = $('#cb-gt5');
+  const transEl = $('#cb-trans');
+  const codeEl = $('#cb-code');
+  const resEl = $('#cb-result');
+
+  function upd() {
+    const n = +rangeEl.value;
+    const trans = transEl.value;
+    nEl.textContent = n;
+
+    const filters = [];
+    if (evenEl.checked) filters.push('x % 2 == 0');
+    if (oddEl.checked) filters.push('x % 2 == 1');
+    if (gt5El.checked) filters.push('x > 5');
+
+    let code = '[' + trans + ' for x in range(1, ' + (n + 1) + ')';
+    if (filters.length) code += ' if ' + filters.join(' and ');
+    code += ']';
+    codeEl.textContent = code;
+    codeEl.innerHTML = highlight(code);
+
+    // Evaluate
+    const result = [];
+    for (let x = 1; x <= n; x++) {
+      let pass = true;
+      if (evenEl.checked && !(x % 2 === 0)) pass = false;
+      if (oddEl.checked && !(x % 2 === 1)) pass = false;
+      if (gt5El.checked && !(x > 5)) pass = false;
+      if (!pass) continue;
+      let v;
+      if (trans === 'x') v = x;
+      else if (trans === 'x ** 2') v = x * x;
+      else if (trans === 'x * 2') v = x * 2;
+      else v = x + 100;
+      result.push(v);
+    }
+    resEl.textContent = '→ [' + result.join(', ') + ']  ·  ' + result.length + ' elemento(s)';
+  }
+  [rangeEl, evenEl, oddEl, gt5El, transEl].forEach(el => el.addEventListener('input', upd));
+  upd();
+})();
+
+/* =========================================================
+   Funcionales demo
+   ========================================================= */
+(function funcDemo() {
+  const numsIn = $('#f-nums'), opSel = $('#f-op'), codeEl = $('#f-code'), resEl = $('#f-result');
+
+  function parseNums() {
+    return numsIn.value.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+  }
+  function upd() {
+    const nums = parseNums();
+    const op = opSel.value;
+    let code, result;
+
+    if (op === 'map-double') {
+      code = 'list(map(lambda x: x * 2, [' + nums.join(', ') + ']))';
+      result = nums.map(x => x * 2);
+    } else if (op === 'map-square') {
+      code = 'list(map(lambda x: x ** 2, [' + nums.join(', ') + ']))';
+      result = nums.map(x => x * x);
+    } else if (op === 'filter-even') {
+      code = 'list(filter(lambda x: x % 2 == 0, [' + nums.join(', ') + ']))';
+      result = nums.filter(x => x % 2 === 0);
+    } else if (op === 'filter-positive') {
+      code = 'list(filter(lambda x: x > 0, [' + nums.join(', ') + ']))';
+      result = nums.filter(x => x > 0);
+    } else {
+      code = 'sorted([' + nums.join(', ') + '], key=lambda x: -x)';
+      result = nums.slice().sort((a, b) => b - a);
+    }
+    codeEl.textContent = code;
+    codeEl.innerHTML = highlight(code);
+    resEl.textContent = '→ [' + result.join(', ') + ']';
+  }
+  numsIn.addEventListener('input', upd);
+  opSel.addEventListener('change', upd);
+  upd();
+})();
+
+/* =========================================================
+   args/kwargs demo
+   ========================================================= */
+(function akDemo() {
+  const posIn = $('#ak-pos'), kwIn = $('#ak-kw'), out = $('#ak-result');
+  function parseValue(v) {
+    if (v === 'True') return true;
+    if (v === 'False') return false;
+    if (v === 'None') return null;
+    const n = parseFloat(v);
+    if (!isNaN(n) && String(n) === v) return n;
+    return v;
+  }
+  function upd() {
+    const posRaw = posIn.value.trim();
+    const args = posRaw ? posRaw.split(/\s+/).map(parseValue) : [];
+
+    const kwRaw = kwIn.value.trim();
+    const kwargs = {};
+    if (kwRaw) {
+      kwRaw.split(/\s+/).forEach(part => {
+        const eq = part.indexOf('=');
+        if (eq > 0) {
+          const k = part.slice(0, eq);
+          const v = part.slice(eq + 1).replace(/^["']|["']$/g, '');
+          kwargs[k] = parseValue(v);
+        }
+      });
+    }
+    const argsStr = '(' + args.map(v => typeof v === 'string' ? '"' + v + '"' : String(v)).join(', ') + ')';
+    const kwStr = '{' + Object.keys(kwargs).map(k => '"' + k + '": ' + (typeof kwargs[k] === 'string' ? '"' + kwargs[k] + '"' : kwargs[k])).join(', ') + '}';
+    out.textContent =
+      'args   = ' + argsStr + '\n' +
+      'kwargs = ' + kwStr + '\n\n' +
+      'args[0]        → ' + (args.length ? JSON.stringify(args[0]) : 'IndexError') + '\n' +
+      'kwargs.get("nombre") → ' + JSON.stringify(kwargs['nombre'] ?? undefined);
+  }
+  posIn.addEventListener('input', upd);
+  kwIn.addEventListener('input', upd);
+  upd();
+})();
+
+/* =========================================================
+   Decorator demo
+   ========================================================= */
+(function decDemo() {
+  const callBtn = $('#dec-call'), resetBtn = $('#dec-reset'), out = $('#dec-out');
+  const steps = $$('.tl-step', $('#dec-timeline'));
+  let running = false;
+
+  function reset() {
+    steps.forEach(s => s.classList.remove('act'));
+    out.textContent = '(sin ejecutar todavía)';
+    running = false;
+  }
+  function run() {
+    if (running) return;
+    running = true;
+    reset();
+    let i = 0;
+    const lines = ['⏱ inicio', 'Hola Ana', '⏱ fin'];
+    const acc = [];
+    const next = () => {
+      if (i >= steps.length) { running = false; return; }
+      steps[i].classList.add('act');
+      acc.push(lines[i]);
+      out.textContent = acc.join('\n');
+      i++;
+      setTimeout(next, 700);
+    };
+    next();
+  }
+  callBtn.addEventListener('click', run);
+  resetBtn.addEventListener('click', reset);
+})();
+
+/* =========================================================
+   Generator demo
+   ========================================================= */
+(function genDemo() {
+  const nextBtn = $('#gen-next'), resetBtn = $('#gen-reset');
+  const barGen = $('#gen-bar-gen'), barList = $('#gen-bar-list');
+  const valGen = $('#gen-val-gen'), valList = $('#gen-val-list');
+  const out = $('#gen-out');
+  const TOTAL = 25;
+  let yielded = [];
+
+  function render() {
+    const g = yielded.length;
+    // generador: 1 slot ocupado mientras no se agote
+    barGen.style.width = (g < TOTAL ? 4 : 0) + '%';
+    valGen.textContent = g < TOTAL ? '1' : '0';
+    // lista: g slots
+    barList.style.width = (g / TOTAL * 100) + '%';
+    valList.textContent = g;
+    out.textContent = 'valores entregados: [' + yielded.join(', ') + ']' +
+      (g >= TOTAL ? '   ✅ agotado' : '');
+  }
+  nextBtn.addEventListener('click', () => {
+    if (yielded.length >= TOTAL) return;
+    yielded.push(yielded.length);
+    render();
+  });
+  resetBtn.addEventListener('click', () => { yielded = []; render(); });
+  render();
+})();
+
+/* =========================================================
+   try/except demo
+   ========================================================= */
+(function tryDemo() {
+  const input = $('#te-input'), runBtn = $('#te-run'), out = $('#te-out');
+  const brTry = $('#br-try'), brVe = $('#br-ve'), brZe = $('#br-ze'),
+        brElse = $('#br-else'), brFin = $('#br-fin');
+
+  function reset() {
+    [brTry, brVe, brZe, brElse, brFin].forEach(b => { b.className = 'branch'; });
+  }
+
+  runBtn.addEventListener('click', () => {
+    reset();
+    const raw = input.value;
+    brTry.classList.add('on');
+
+    setTimeout(() => {
+      const trimmed = raw.trim();
+      const asNum = Number(trimmed);
+      const isNumeric = trimmed !== '' && !isNaN(asNum);
+
+      if (!isNumeric) {
+        brTry.classList.remove('on');
+        brTry.classList.add('bad');
+        brVe.classList.add('err');
+        brFin.classList.add('on');
+        out.textContent = '>>> No es un número\n(Siempre se ejecuta)';
+      } else if (asNum === 0) {
+        brTry.classList.remove('on');
+        brTry.classList.add('bad');
+        brZe.classList.add('err');
+        brFin.classList.add('on');
+        out.textContent = '>>> No puedes dividir por 0\n(Siempre se ejecuta)';
+      } else {
+        brElse.classList.add('on');
+        brFin.classList.add('on');
+        out.textContent = '>>> Resultado: ' + (10 / asNum).toFixed(2) + '\n(Siempre se ejecuta)';
+      }
+    }, 350);
+  });
+})();
+
+/* =========================================================
+   OOP demo
+   ========================================================= */
+(function oopDemo() {
+  const nameIn = $('#dog-name'), ageIn = $('#dog-age');
+  const inst = $('#dog-inst'), log = $('#dog-log');
+  let dog = null;
+
+  function renderInst() {
+    if (!dog) {
+      inst.innerHTML = '<div><span class="k">dog</span> = (sin crear todavía)</div>';
+      return;
+    }
+    inst.innerHTML =
+      '<div><span class="k">dog</span> = Dog(' + JSON.stringify(dog.name) + ', ' + dog.age + ')</div>' +
+      '<div><span class="k">dog.name</span> = ' + JSON.stringify(dog.name) + '</div>' +
+      '<div><span class="k">dog.age</span>  = ' + dog.age + '</div>';
+  }
+  function showOut(msg) { log.textContent = '>>> ' + msg; }
+
+  $('#dog-create').addEventListener('click', () => {
+    dog = { name: nameIn.value || 'Anónimo', age: parseInt(ageIn.value, 10) || 0 };
+    renderInst();
+    showOut('__init__ ejecutado');
+  });
+  $('#dog-bark').addEventListener('click', () => {
+    if (!dog) { showOut('⚠ primero crea la instancia'); return; }
+    showOut(dog.name + ' dice ¡Guau!');
+  });
+  $('#dog-bday').addEventListener('click', () => {
+    if (!dog) { showOut('⚠ primero crea la instancia'); return; }
+    dog.age += 1;
+    renderInst();
+    showOut('edad actualizada a ' + dog.age);
+  });
+  $('#dog-repr').addEventListener('click', () => {
+    if (!dog) { showOut('⚠ primero crea la instancia'); return; }
+    showOut("Dog(" + JSON.stringify(dog.name) + ", " + dog.age + ")");
+  });
+})();
+
+/* =========================================================
+   Mini intérprete de Python
+   ========================================================= */
+const Py = (function () {
+  const PREC = { '==':1, '!=':1, '<':1, '>':1, '<=':1, '>=':1,
+                 '+':2, '-':2, '*':3, '/':3, '//':3, '%':3, '**':4 };
+
+  function tokenize(src) {
+    const t = []; let i = 0;
+    while (i < src.length) {
+      const c = src[i];
+      if (c === ' ' || c === '\t' || c === '\n' || c === '\r') { i++; continue; }
+      if (c === '#') { while (i < src.length && src[i] !== '\n') i++; continue; }
+
+      // f-string
+      if ((c === 'f' || c === 'F') && (src[i+1] === '"' || src[i+1] === "'")) {
+        const q = src[i+1]; let j = i + 2; const parts = []; let cur = '';
+        while (j < src.length && src[j] !== q) {
+          if (src[j] === '\\' && j + 1 < src.length) {
+            const n2 = src[j+1];
+            cur += n2 === 'n' ? '\n' : n2 === 't' ? '\t' : n2; j += 2;
+          } else if (src[j] === '{') {
+            if (src[j+1] === '{') { cur += '{'; j += 2; continue; }
+            if (cur) { parts.push(cur); cur = ''; }
+            let depth = 0, k = j;
+            while (k < src.length) {
+              if (src[k] === '{') depth++;
+              else if (src[k] === '}') { depth--; if (depth === 0) break; }
+              k++;
+            }
+            if (k >= src.length) throw new Error('Falta } en f-string');
+            parts.push({ expr: src.slice(j+1, k) });
+            j = k + 1;
+          } else if (src[j] === '}' && src[j+1] === '}') {
+            cur += '}'; j += 2;
+          } else { cur += src[j]; j++; }
+        }
+        if (j >= src.length) throw new Error('Falta cerrar f-string');
+        if (cur) parts.push(cur);
+        t.push({ t: 'fstr', parts });
+        i = j + 1; continue;
+      }
+
+      if (c === '"' || c === "'") {
+        const q = c; let j = i + 1, s = '';
+        while (j < src.length && src[j] !== q) {
+          if (src[j] === '\\' && j + 1 < src.length) {
+            const n = src[j+1];
+            s += n === 'n' ? '\n' : n === 't' ? '\t' : n;
+            j += 2;
+          } else { s += src[j]; j++; }
+        }
+        if (j >= src.length) throw new Error('Falta cerrar la cadena');
+        t.push({ t: 'str', v: s }); i = j + 1; continue;
+      }
+      if (/[0-9]/.test(c)) {
+        let j = i;
+        while (j < src.length && /[0-9_]/.test(src[j])) j++;
+        if (src[j] === '.') { j++; while (j < src.length && /[0-9]/.test(src[j])) j++; }
+        t.push({ t: 'num', v: parseFloat(src.slice(i, j).replace(/_/g, '')) });
+        i = j; continue;
+      }
+      if (/[A-Za-z_]/.test(c)) {
+        let j = i;
+        while (j < src.length && /[A-Za-z0-9_]/.test(src[j])) j++;
+        t.push({ t: 'id', v: src.slice(i, j) }); i = j; continue;
+      }
+      const two = src.slice(i, i + 2);
+      if (['**', '//', '==', '!=', '<=', '>='].indexOf(two) !== -1) { t.push({ t: 'op', v: two }); i += 2; continue; }
+      if ('+-*/%()[],:<>={}'.indexOf(c) !== -1) { t.push({ t: 'op', v: c }); i++; continue; }
+      throw new Error('Símbolo no soportado: ' + c);
+    }
+    return t;
+  }
+
+  function parseTokens(tokens) {
+    let p = 0;
+    const peek = () => tokens[p];
+    const take = () => tokens[p++];
+    const isOp = v => peek() && peek().t === 'op' && peek().v === v;
+    const isId = v => peek() && peek().t === 'id' && peek().v === v;
+
+    function expr() { return binary(0); }
+
+    function binary(minP) {
+      let left = unary();
+      while (true) {
+        const tk = peek();
+        if (!tk || tk.t !== 'op') break;
+        const prec = PREC[tk.v];
+        if (prec === undefined || prec < minP) break;
+        take();
+        const right = binary(tk.v === '**' ? prec : prec + 1);
+        left = { t: 'bin', op: tk.v, l: left, r: right };
+      }
+      return left;
+    }
+
+    function unary() {
+      if (isOp('-')) { take(); return { t: 'un', a: unary() }; }
+      if (isOp('+')) { take(); return unary(); }
+      return postfix();
+    }
+
+    function postfix() {
+      let node = primary();
+      while (isOp('[')) {
+        take();
+        const idx = expr();
+        if (!isOp(']')) throw new Error('Falta ]');
+        take();
+        node = { t: 'idx', obj: node, idx };
+      }
+      return node;
+    }
+
+    function primary() {
+      const tk = take();
+      if (!tk) throw new Error('Expresión incompleta');
+      if (tk.t === 'num') return { t: 'lit', v: tk.v };
+      if (tk.t === 'str') return { t: 'lit', v: tk.v };
+      if (tk.t === 'fstr') return { t: 'fstr', parts: tk.parts };
+      if (tk.t === 'id') {
+        if (isOp('(')) {
+          take();
+          const args = [];
+          if (!isOp(')')) {
+            args.push(expr());
+            while (isOp(',')) { take(); args.push(expr()); }
+          }
+          if (!isOp(')')) throw new Error('Falta cerrar )');
+          take();
+          return { t: 'call', name: tk.v, args };
+        }
+        return { t: 'var', name: tk.v };
+      }
+      if (tk.t === 'op' && tk.v === '(') {
+        const e = expr();
+        if (!isOp(')')) throw new Error('Falta )');
+        take();
+        return e;
+      }
+      if (tk.t === 'op' && tk.v === '[') {
+        // list or list comprehension
+        if (isOp(']')) { take(); return { t: 'list', items: [] }; }
+        const first = expr();
+        if (isId('for')) {
+          take();
+          const targetTk = take();
+          if (!targetTk || targetTk.t !== 'id') throw new Error('Falta variable en comprehension');
+          if (!isId('in')) throw new Error('Falta in');
+          take();
+          const iterable = expr();
+          let cond = null;
+          if (isId('if')) { take(); cond = expr(); }
+          if (!isOp(']')) throw new Error('Falta ]');
+          take();
+          return { t: 'listcomp', expr: first, target: targetTk.v, iterable, cond };
+        }
+        const items = [first];
+        while (isOp(',')) { take(); items.push(expr()); }
+        if (!isOp(']')) throw new Error('Falta ]');
+        take();
+        return { t: 'list', items };
+      }
+      throw new Error('Token inesperado: ' + tk.v);
+    }
+
+    const ast = expr();
+    if (p < tokens.length) throw new Error('Sobra algo: ' + tokens[p].v);
+    return ast;
+  }
+
+  function pyRepr(v) {
+    if (typeof v === 'string') return '"' + v + '"';
+    if (v === null || v === undefined) return 'None';
+    if (typeof v === 'boolean') return v ? 'True' : 'False';
+    if (Array.isArray(v)) return '[' + v.map(pyRepr).join(', ') + ']';
+    return String(v);
+  }
+  function pyStr(v) {
+    if (typeof v === 'string') return v;
+    return pyRepr(v);
+  }
+
+  const BUILTINS = {
+    len: x => { if (typeof x === 'string' || Array.isArray(x)) return x.length; throw new Error('len() espera texto o lista'); },
+    str: x => pyStr(x),
+    int: x => { const n = parseInt(x, 10); if (isNaN(n)) throw new Error('int() no pudo convertir ' + pyRepr(x)); return n; },
+    float: x => { const n = parseFloat(x); if (isNaN(n)) throw new Error('float() no pudo convertir ' + pyRepr(x)); return n; },
+    abs: x => Math.abs(x),
+    round: x => Math.round(x),
+    max: function () { const a = arguments.length === 1 && Array.isArray(arguments[0]) ? arguments[0] : Array.prototype.slice.call(arguments); return Math.max.apply(null, a); },
+    min: function () { const a = arguments.length === 1 && Array.isArray(arguments[0]) ? arguments[0] : Array.prototype.slice.call(arguments); return Math.min.apply(null, a); },
+    sum: a => a.reduce((s, x) => s + x, 0),
+    range: function () {
+      let start = 0, stop, step = 1;
+      if (arguments.length === 1) stop = arguments[0];
+      else if (arguments.length === 2) { start = arguments[0]; stop = arguments[1]; }
+      else { start = arguments[0]; stop = arguments[1]; step = arguments[2]; }
+      const r = [];
+      if (step > 0) for (let i = start; i < stop; i += step) r.push(i);
+      else for (let i = start; i > stop; i += step) r.push(i);
+      return r;
+    },
+    sorted: a => a.slice().sort((x, y) => x - y),
+    bool: x => !!x,
+    list: x => Array.isArray(x) ? x.slice() : Array.from(x)
+  };
+
+  function evalNode(n, sc) {
+    switch (n.t) {
+      case 'lit': return n.v;
+      case 'list': return n.items.map(x => evalNode(x, sc));
+      case 'fstr': {
+        return n.parts.map(part => {
+          if (typeof part === 'string') return part;
+          return pyStr(evalNode(parseTokens(tokenize(part.expr)), sc));
+        }).join('');
+      }
+      case 'listcomp': {
+        const iterable = evalNode(n.iterable, sc);
+        const result = [];
+        for (const item of iterable) {
+          const localSc = Object.assign({}, sc);
+          localSc[n.target] = item;
+          if (n.cond && !evalNode(n.cond, localSc)) continue;
+          result.push(evalNode(n.expr, localSc));
+        }
+        return result;
+      }
+      case 'var':
+        if (n.name === 'True') return true;
+        if (n.name === 'False') return false;
+        if (n.name === 'None') return null;
+        if (Object.prototype.hasOwnProperty.call(sc, n.name)) return sc[n.name];
+        throw new Error("'" + n.name + "' no está definido");
+      case 'un': return -evalNode(n.a, sc);
+      case 'idx': {
+        const o = evalNode(n.obj, sc);
+        let i = evalNode(n.idx, sc);
+        if (typeof o === 'string' || Array.isArray(o)) {
+          if (i < 0) i = o.length + i;
+          if (i < 0 || i >= o.length) throw new Error('Índice fuera de rango');
+          return o[i];
+        }
+        throw new Error('Ese valor no se puede indexar');
+      }
+      case 'bin': {
+        const a = evalNode(n.l, sc), b = evalNode(n.r, sc);
+        switch (n.op) {
+          case '+':
+            if (typeof a === 'string' || typeof b === 'string') {
+              if (typeof a !== 'string' || typeof b !== 'string')
+                throw new Error('No puedes sumar texto con número directamente');
+              return a + b;
+            }
+            if (Array.isArray(a) && Array.isArray(b)) return a.concat(b);
+            return a + b;
+          case '-': return a - b;
+          case '*':
+            if (typeof a === 'string' && typeof b === 'number') return a.repeat(Math.max(0, Math.floor(b)));
+            if (typeof b === 'string' && typeof a === 'number') return b.repeat(Math.max(0, Math.floor(a)));
+            return a * b;
+          case '/': if (b === 0) throw new Error('División por cero'); return a / b;
+          case '//': if (b === 0) throw new Error('División por cero'); return Math.floor(a / b);
+          case '%': if (b === 0) throw new Error('División por cero'); return ((a % b) + b) % b;
+          case '**': return Math.pow(a, b);
+          case '==': return a === b;
+          case '!=': return a !== b;
+          case '<': return a < b;
+          case '>': return a > b;
+          case '<=': return a <= b;
+          case '>=': return a >= b;
+        }
+        throw new Error('Operador no soportado');
+      }
+      case 'call': {
+        const fn = BUILTINS[n.name];
+        if (!fn) throw new Error("La función '" + n.name + "' no existe en este simulador");
+        const args = n.args.map(x => evalNode(x, sc));
+        return fn.apply(null, args);
+      }
+    }
+    throw new Error('Nodo desconocido');
+  }
+
+  function run(code) {
+    const sc = {};
+    const out = [];
+    const lines = String(code).replace(/\t/g, '    ').split('\n');
+
+    for (let ln = 0; ln < lines.length; ln++) {
+      const raw = lines[ln];
+      const s = raw.trim();
+      if (!s || s.charAt(0) === '#') continue;
+
+      try {
+        // Rechazar bloques no soportados
+        if (/^(def|class|if|elif|else|for|while|with|try|except|finally)\b/.test(s) || /:$/.test(s)) {
+          throw new Error('Este simulador no ejecuta bloques (def/if/for/while). Prueba expresiones y print().');
+        }
+
+        if (/^print\b/.test(s)) {
+          if (!/^print\s*\(/.test(s)) throw new Error('Sintaxis: usa print(...)');
+          const open = s.indexOf('(');
+          const close = s.lastIndexOf(')');
+          if (close < open) throw new Error('Falta cerrar el paréntesis de print');
+          const inner = s.slice(open + 1, close).trim();
+          let args = [];
+          if (inner !== '') {
+            args = evalNode(parseTokens(tokenize('[' + inner + ']')), sc);
+          }
+          out.push(args.map(pyStr).join(' '));
+          continue;
+        }
+
+        const m = s.match(/^([A-Za-z_]\w*)\s*=(?!=)\s*(.+)$/);
+        if (m) {
+          sc[m[1]] = evalNode(parseTokens(tokenize(m[2])), sc);
+          continue;
+        }
+
+        // Expresión suelta: validar
+        parseTokens(tokenize(s));
+      } catch (e) {
+        return { out, error: 'Línea ' + (ln + 1) + ': ' + e.message };
+      }
+    }
+    return { out, error: null };
+  }
+
+  return { run };
+})();
+
+/* =========================================================
+   Playground
+   ========================================================= */
+(function playground() {
+  const codeEl = $('#pg-code'), outEl = $('#pg-out'), guessEl = $('#pg-guess');
+  const statusEl = $('#pg-status');
+
+  const saved = store.get('pgcode', null);
+  if (saved) codeEl.value = saved;
+  codeEl.addEventListener('input', () => store.set('pgcode', codeEl.value));
+
+  $$('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      codeEl.value = btn.dataset.preset.replace(/\\n/g, '\n');
+      store.set('pgcode', codeEl.value);
+      outEl.textContent = '— Pulsa «Ejecutar» —';
+      statusEl.textContent = 'listo';
+    });
+  });
+
+  $('#pg-run').addEventListener('click', () => {
+    const res = Py.run(codeEl.value);
+    if (res.error) {
+      outEl.innerHTML = '<span class="err">⚠ ' + esc(res.error) + '</span>';
+      statusEl.textContent = 'error';
+      return;
+    }
+    const text = res.out.length ? res.out.join('\n') : '(sin salida)';
+    outEl.textContent = text;
+    statusEl.textContent = res.out.length + ' línea(s)';
+
+    const guess = guessEl.value.trim();
+    if (guess) {
+      const norm = s => s.replace(/\s+/g, ' ').trim().toLowerCase();
+      if (norm(guess) === norm(text)) {
+        toast('🎯 ¡Predicción exacta! +20 XP');
+        addXP(20, 'predicción correcta');
+        guessEl.value = '';
+      } else {
+        toast('Compara tu predicción con la salida real.');
+      }
+    }
+  });
+})();
+
+/* =========================================================
+   Notas
+   ========================================================= */
+$$('[data-save]').forEach(ta => {
+  const k = 'note-' + ta.dataset.save;
+  const v = store.get(k, '');
+  if (v) ta.value = v;
+  const badge = ta.parentElement.querySelector('.saved');
+  if (v && v.trim().length > 15 && badge) badge.textContent = ' · ✓ guardado';
+
+  ta.addEventListener('input', () => {
+    store.set(k, ta.value);
+    if (ta.value.trim().length > 15 && !state.done['note-' + ta.dataset.save]) {
+      state.done['note-' + ta.dataset.save] = 1;
+      save();
+      addXP(15, 'explicación escrita');
+      if (badge) badge.textContent = ' · ✓ guardado';
+    }
+  });
+});
+
+/* =========================================================
+   Reto final
+   ========================================================= */
+(function retoFinal() {
+  const preguntas = [
+    {
+      q: '¿Qué produce <code>[x * 2 for x in range(4) if x % 2 == 0]</code>?',
+      o: ['[0, 2, 4, 6]', '[0, 4]', '[2, 6]', '[0, 2]'],
+      a: 1,
+      e: 'x recorre 0..3. Solo pasan los pares (0 y 2). Multiplicados por 2 dan 0 y 4.'
+    },
+    {
+      q: '¿Cuál es la diferencia entre <code>map</code> y <code>filter</code>?',
+      o: ['Ninguna, son alias', 'map transforma cada elemento; filter deja solo los que cumplen una condición', 'filter transforma; map filtra', 'Ambos ordenan la lista'],
+      a: 1,
+      e: 'map aplica una función a cada elemento. filter conserva los que devuelven True.'
+    },
+    {
+      q: 'Dentro de <code>def f(*args, **kwargs)</code>, ¿de qué tipo es <code>kwargs</code>?',
+      o: ['tuple', 'list', 'dict', 'set'],
+      a: 2,
+      e: '**kwargs siempre es un diccionario: empaqueta los argumentos con nombre.'
+    },
+    {
+      q: 'Con <code>@timer</code> sobre una función, ¿qué ocurre al llamarla?',
+      o: ['Se ejecuta la función original sin cambios', 'Se ejecuta el wrapper devuelto por el decorador, que envuelve a la original', 'Solo corre el decorador', 'Se lanza un error'],
+      a: 1,
+      e: '@timer equivale a f = timer(f). Al llamar a f ejecutas el wrapper, que a su vez llama a la original.'
+    },
+    {
+      q: 'En <code>def count(n):\\n    for i in range(n):\\n        yield i</code>, ¿qué devuelve <code>count(5)</code>?',
+      o: ['Una lista [0,1,2,3,4]', 'Un generador', 'El número 5', 'Nada, es un error'],
+      a: 1,
+      e: 'Al contener yield, la función devuelve un generador. Los valores se entregan uno por uno con next().'
+    },
+    {
+      q: '¿Para qué sirve <code>with open(...) as f:</code>?',
+      o: ['Solo para leer archivos', 'Para garantizar que el archivo se cierre incluso si ocurre un error', 'Para abrir varios archivos a la vez', 'Para acelerar la lectura'],
+      a: 1,
+      e: 'with usa el protocolo de context manager. El recurso se libera automáticamente al salir del bloque, con o sin excepción.'
+    }
+  ];
+
+  const confLabels = [
+    { v: 3, t: '😎 Seguro/a' },
+    { v: 2, t: '🤔 Dudo' },
+    { v: 1, t: '🌫️ No lo sé' }
+  ];
+
+  const body = $('#reto-body');
+  const countEl = $('#reto-count');
+  const fillEl = $('#reto-fill');
+
+  let idx = 0, conf = null;
+  const respuestas = [];
+
+  function render() {
+    if (idx >= preguntas.length) return renderResumen();
+    const p = preguntas[idx];
+    conf = null;
+    countEl.textContent = 'Pregunta ' + (idx + 1) + ' de ' + preguntas.length;
+    fillEl.style.width = (idx / preguntas.length * 100) + '%';
+
+    body.innerHTML =
+      '<p class="reto-q">' + p.q + '</p>' +
+      '<div class="muted" style="font-size:13px;margin-bottom:8px">Antes de responder: ¿cuánta seguridad tienes?</div>' +
+      '<div class="conf">' + confLabels.map(c => '<button data-conf="' + c.v + '">' + c.t + '</button>').join('') + '</div>' +
+      '<div class="opts-reto"></div>' +
+      '<div class="fb" id="reto-fb"></div>';
+
+    const optsWrap = $('.opts-reto', body);
+    p.o.forEach((txt, i) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.textContent = txt;
+      b.disabled = true;
+      b.addEventListener('click', () => responder(i, p, optsWrap));
+      optsWrap.appendChild(b);
+    });
+
+    $$('[data-conf]', body).forEach(btn => {
+      btn.addEventListener('click', () => {
+        $$('[data-conf]', body).forEach(x => x.classList.remove('sel'));
+        btn.classList.add('sel');
+        conf = +btn.dataset.conf;
+        $$('.opt', optsWrap).forEach(o => o.disabled = false);
+      });
+    });
+  }
+
+  function responder(i, p, wrap) {
+    if (wrap.dataset.locked) return;
+    wrap.dataset.locked = '1';
+    const ok = i === p.a;
+    $$('.opt', wrap).forEach((b, j) => {
+      b.disabled = true;
+      if (j === p.a) b.classList.add('ok');
+      else if (j === i) b.classList.add('no');
+    });
+    const fb = $('#reto-fb', body);
+    fb.className = 'fb show ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = (ok ? '✅ ' : '💡 ') + p.e;
+    respuestas.push({ ok, conf: conf || 2 });
+    if (ok) addXP(12, 'reto superado');
+
+    const next = document.createElement('button');
+    next.className = 'btn btn-primary';
+    next.style.marginTop = '16px';
+    next.textContent = (idx === preguntas.length - 1) ? 'Ver resultados →' : 'Siguiente →';
+    next.onclick = () => { idx++; render(); };
+    fb.appendChild(next);
+  }
+
+  function renderResumen() {
+    fillEl.style.width = '100%';
+    countEl.textContent = 'Completado';
+    const aciertos = respuestas.filter(r => r.ok).length;
+    const total = respuestas.length;
+    const pct = Math.round(aciertos / total * 100);
+    const sobreconf = respuestas.filter(r => r.conf === 3 && !r.ok).length;
+    const infraconf = respuestas.filter(r => r.conf === 1 && r.ok).length;
+
+    let calib;
+    if (sobreconf >= 2) calib = 'Marcaste «seguro» en varias que fallaste. La confianza por delante del dominio es la trampa más común al subir de nivel: repasa esos temas antes de darlos por sabidos.';
+    else if (infraconf >= 2) calib = 'Sabías más de lo que creías: varias respuestas correctas las marcaste con dudas. Confía en tu criterio, pero sigue comprobando.';
+    else calib = 'Tu percepción de lo que sabes está bien ajustada a lo que dominas. Eso vale tanto como acertar.';
+
+    let nivel;
+    if (pct >= 85) nivel = 'Dominio sólido del nivel intermedio. Pasa al laboratorio y escribe tus propios ejemplos con decoradores y generadores.';
+    else if (pct >= 60) nivel = 'Buena base. Vuelve a los módulos de los fallos y repite este reto en 2 días.';
+    else nivel = 'Estás construyendo los cimientos. Repasa los módulos 1 a 5 con calma y vuelve.';
+
+    body.innerHTML =
+      '<div class="resultado"><div class="big">' + pct + '%</div>' +
+      '<p class="muted" style="margin-top:6px">' + aciertos + ' de ' + total + ' correctas</p></div>' +
+      '<div class="demo-out" style="margin-top:20px;white-space:normal">' + calib + '</div>' +
+      '<p class="muted" style="margin-top:18px">' + nivel + '</p>' +
+      '<div style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap">' +
+        '<button class="btn btn-primary" id="reto-again">↺ Repetir el reto</button>' +
+        '<a class="btn" href="#m1">Repasar desde el principio</a>' +
+      '</div>';
+
+    $('#reto-again').onclick = () => {
+      idx = 0; respuestas.length = 0; render();
+    };
+  }
+
+  render();
+})();
+
+/* =========================================================
+   Refuerzo final
+   ========================================================= */
+window.addEventListener('scroll', function once() {
+  if (window.scrollY + window.innerHeight > document.body.scrollHeight - 60) {
+    if (!state.done['final-visit']) {
+      state.done['final-visit'] = 1;
+      save();
+      addXP(5, 'ruta completada');
+    }
+    window.removeEventListener('scroll', once);
+  }
+}, { passive: true });
+</script>
+</body>
+</html>
